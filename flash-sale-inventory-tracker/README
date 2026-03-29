@@ -1,0 +1,97 @@
+# High-Throughput Flash Sale Inventory Tracker
+
+A high-performance inventory system demonstrating modern backend architecture principles: **Distributed Caching**, **Atomic Operations with Lua**, and **Concurrency-Safe Flash Sale Management**.
+
+
+## 🏗️ System Architecture
+
+This project ensures **no overselling** and high throughput during flash sales by using **Redis** as a central, in-memory inventory store:
+
+1. **Distributed Caching (Redis):** Inventory counts are stored in Redis to allow **fast, concurrent access** without hitting a relational database.
+2. **Atomic Operations with Lua:** All purchase requests are processed with a Lua script executed **atomically inside Redis**. This prevents race conditions and ensures no overselling.
+3. **Idempotency for Users:** Each user can purchase **at most once**. Attempted duplicate purchases are rejected.
+4. **High Concurrency Testing:** The system simulates thousands of users trying to purchase a limited stock simultaneously. Stock decrements are handled safely.
+
+
+## 🚀 Technical Stack
+
+* **Language:** Python 3.13+
+* **Cache Layer:** Redis (NoSQL, Key-Value store)
+* **Lua Scripting:** Atomic operations in Redis
+* **Driver:** `redis-py`
+
+
+## 🛠️ Project Structure
+
+* `flash_sale.py`: Core inventory service with atomic purchase logic using Lua scripting.
+* `test_flash_sale.py`: Concurrency simulation to test flash sale behavior.
+* `requirements.txt`: Python dependencies (`redis`)
+
+
+## 🚦 Testing & Validation
+
+### 1. Simulated Flash Sale
+
+* **Inventory:** 500 items
+* **Concurrent Users:** 2000
+
+**System Behavior:**
+
+* Each purchase request executes atomically in Redis.
+* Duplicate purchases are rejected.
+* No overselling occurs.
+
+### 2. Sample Test Output
+
+```
+Stock initialized to 500
+===== RESULTS =====
+Total attempts: 2000
+Successful purchases: 500
+Failed purchases: 1500
+Oversold: 0
+Time taken: 0.21 seconds
+Final stock in Redis: 0
+```
+
+
+## ⚙️ Setup Instructions
+
+1. **Start Redis:**
+
+```bash
+redis-server
+```
+
+2. **Create Virtual Environment (Optional but Recommended):**
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+3. **Install Dependencies:**
+
+```bash
+pip install redis
+```
+
+4. **Run Flash Sale Test:**
+
+```bash
+python test_flash_sale.py
+```
+
+
+## ✅ Key Guarantees
+
+* No overselling (stock never drops below 0)
+* Atomic execution of purchase requests using Lua scripting
+* Idempotent (each user can purchase once)
+* High throughput under heavy concurrency
+
+
+
+## 📌 Conclusion
+
+This system demonstrates how Redis and Lua scripting can be combined to build a **high-performance, concurrency-safe inventory service** suitable for flash sale events. The approach ensures **correctness, speed, and scalability** without using distributed locks.
